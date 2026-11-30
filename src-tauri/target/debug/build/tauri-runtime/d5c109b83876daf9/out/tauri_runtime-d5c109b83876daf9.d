@@ -1,0 +1,10 @@
+/Users/admin/ledgerly/src-tauri/target/debug/build/tauri-runtime/d5c109b83876daf9/out/tauri_runtime-d5c109b83876daf9.d: /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/lib.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/dpi.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/monitor.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview_permissions.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/window.rs
+
+/Users/admin/ledgerly/src-tauri/target/debug/build/tauri-runtime/d5c109b83876daf9/out/libtauri_runtime-d5c109b83876daf9.rmeta: /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/lib.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/dpi.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/monitor.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview_permissions.rs /Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/window.rs
+
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/lib.rs:
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/dpi.rs:
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/monitor.rs:
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview.rs:
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/webview_permissions.rs:
+/Users/admin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.0/src/window.rs:

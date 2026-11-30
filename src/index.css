@@ -1,0 +1,21 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { color-scheme: dark; --violet:#8B5CF6; --volt:#4F7CFF; }
+html,body,#root { height:100%; }
+body { background:#05050A; color:#ECECF4; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden; }
+body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background: radial-gradient(900px 500px at 82% -10%, rgba(139,92,246,.16), transparent 60%), radial-gradient(700px 500px at -5% 110%, rgba(79,124,255,.10), transparent 60%); }
+.glass { background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.07); box-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 24px 48px -24px rgba(0,0,0,.8); backdrop-filter:blur(18px); border-radius:20px; }
+.label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8B8BA3; font-weight:600; }
+.num { font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; letter-spacing:-.02em; }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; font-weight:600; font-size:14px; transition:transform .15s, background .2s, opacity .2s; cursor:pointer; }
+.btn:active { transform:scale(.97); } .btn:disabled { opacity:.4; cursor:not-allowed; }
+.btn-primary { background:linear-gradient(135deg,#8B5CF6,#4F7CFF); color:white; box-shadow:0 8px 24px -8px rgba(139,92,246,.7); }
+.btn-ghost { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); } .btn-ghost:hover { background:rgba(255,255,255,.1); }
+.btn-danger { background:rgba(248,113,113,.14); color:#FCA5A5; border:1px solid rgba(248,113,113,.25); }
+.input { width:100%; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 14px; outline:none; color:#fff; font-size:14px; }
+.input:focus { border-color:#8B5CF6; box-shadow:0 0 0 3px rgba(139,92,246,.25); }
+select.input option { background:#10101B; }
+:focus-visible { outline:2px solid #8B5CF6; outline-offset:2px; }
+*::-webkit-scrollbar { width:8px; } *::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:8px; }
+.cell { width:20px; height:20px; border-radius:5px; transition:transform .15s, box-shadow .2s; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
