@@ -91,6 +91,30 @@ export const q = {
   setSetting: (k: string, v: string) => run('INSERT OR REPLACE INTO settings VALUES (?,?)', [k, v]),
 }
 
+export type ClearScope = 'habits' | 'finance' | 'everything'
+const TRIGGERS = ['no_update_entries', 'no_delete_entries', 'no_delete_incomes', 'no_delete_expenses']
+async function idbClearAll() {
+  const d = await idb()
+  return new Promise<void>((res, rej) => { const t = d.transaction(IDB_STORE, 'readwrite'); t.objectStore(IDB_STORE).clear(); t.oncomplete = () => res(); t.onerror = () => rej(t.error) })
+}
+/** Deliberate, user-confirmed deletion. The append-only triggers are only lifted here, then restored. */
+export async function clearData(scope: ClearScope): Promise<void> {
+  await saveChain
+  if (scope === 'everything') {
+    const SQL = await initSqlJs({ locateFile: () => `${import.meta.env.BASE_URL}sql-wasm.wasm` })
+    db.close(); db = new SQL.Database(); db.run(SCHEMA)
+    await idbClearAll()        // also removes old safety copies so nothing lingers
+    await persist(); return
+  }
+  await tx(() => {
+    if (scope === 'habits') { db.run('DELETE FROM habit_logs'); db.run('DELETE FROM habits'); return }
+    TRIGGERS.forEach(t => db.run(`DROP TRIGGER IF EXISTS ${t}`))
+    ;['box_entries', 'expenses', 'incomes', 'boxes'].forEach(t => db.run(`DELETE FROM ${t}`))
+    db.run("DELETE FROM settings WHERE key = 'opening_balance'")
+    db.run(SCHEMA)            // recreates the triggers
+  })
+}
+
 export const exportSqlite = () => db.export()
 export const exportJson = () => JSON.stringify({ app: 'ledgerly', version: 1, exportedAt: new Date().toISOString(), data: { ...loadAll(), settings: undefined } }, null, 2)
 

@@ -1,6 +1,6 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { color-scheme: dark; --violet:#8B5CF6; --volt:#4F7CFF; }
-html,body,#root { height:100%; }
+html,body,#root { height:100%; } #root { height:100dvh; }
 body { background:#05050A; color:#ECECF4; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden; }
 body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
   background: radial-gradient(900px 500px at 82% -10%, rgba(139,92,246,.16), transparent 60%), radial-gradient(700px 500px at -5% 110%, rgba(79,124,255,.10), transparent 60%); }
@@ -17,5 +17,7 @@ body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index
 select.input option { background:#10101B; }
 :focus-visible { outline:2px solid #8B5CF6; outline-offset:2px; }
 *::-webkit-scrollbar { width:8px; } *::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:8px; }
-.cell { width:20px; height:20px; border-radius:5px; transition:transform .15s, box-shadow .2s; }
+.cell { width:20px; height:20px; border-radius:5px; flex-shrink:0; transition:transform .15s, box-shadow .2s; }
+@media (max-width:767px){ .cell{ width:16px; height:16px; border-radius:4px; } .btn{ padding:11px 14px; } .input{ font-size:16px; } }
+.safe-b { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }

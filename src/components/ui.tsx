@@ -20,10 +20,10 @@ export const Card = ({ children, className, ...p }: { children: ReactNode; class
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   useEffect(() => { if (!open) return; const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', h); return () => removeEventListener('keydown', h) }, [open, onClose])
   return <AnimatePresence>{open && (
-    <motion.div className="fixed inset-0 z-50 grid place-items-center p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <motion.div role="dialog" aria-modal="true" aria-label={title} initial={{ y: 24, scale: .96, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 12, scale: .98, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-        className={cx('glass relative w-full max-h-[90vh] overflow-auto p-6', wide ? 'max-w-3xl' : 'max-w-md')} style={{ background: 'linear-gradient(160deg,#171726,#0D0D17)' }}>
+      <motion.div role="dialog" aria-modal="true" aria-label={title} initial={{ y: 40, scale: .98, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 24, scale: .98, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+        className={cx('glass relative w-full max-h-[92dvh] overflow-auto p-5 md:p-6 safe-b rounded-b-none md:!rounded-b-[20px]', wide ? 'md:max-w-3xl' : 'md:max-w-md')} style={{ background: 'linear-gradient(160deg,#171726,#0D0D17)' }}>
         <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-semibold">{title}</h2>
           <button aria-label="Close" onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10"><X size={18} /></button></div>
         {children}
@@ -49,7 +49,7 @@ export const Empty = ({ icon, title, body, action }: { icon: ReactNode; title: s
     <div className="font-semibold mb-1">{title}</div><p className="text-white/50 text-sm mb-5 max-w-sm mx-auto">{body}</p>{action}</div>
 
 export const PageHead = ({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) =>
-  <div className="flex items-end justify-between mb-6 gap-4"><div><h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>{sub && <p className="text-white/50 text-sm mt-1">{sub}</p>}</div>{right}</div>
+  <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 md:mb-6 gap-3 sm:gap-4"><div><h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight">{title}</h1>{sub && <p className="text-white/50 text-sm mt-1">{sub}</p>}</div>{right}</div>
 
 export function Bar({ value, color = '#8B5CF6' }: { value: number; color?: string }) {
   return <div className="h-1.5 rounded-full bg-white/8 overflow-hidden" style={{ background: 'rgba(255,255,255,.08)' }}>

@@ -24,8 +24,8 @@ export class LedgerError extends Error {}
 const SPEND_KINDS: EntryKind[] = ['withdrawal']
 export const toKobo = (n: number) => Math.round(n * 100)
 export const fromKobo = (k: number) => k / 100
-export const formatNaira = (k: number) =>
-  '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 })
+export const formatNaira = (k: number) => (k = k + 0, // normalises -0
+  '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: k % 100 ? 2 : 0, maximumFractionDigits: 2 }))
 
 export const boxBalance = (entries: BoxEntry[], boxId: string) =>
   entries.filter(e => e.boxId === boxId).reduce((s, e) => s + e.amount, 0)
@@ -90,7 +90,7 @@ export function boxStats(entries: BoxEntry[], boxId: string): BoxStats {
     initial: first?.amount ?? 0,
     allocated: sum(e => e.kind === 'allocation'),
     deposits: sum(e => e.amount > 0 && e.kind !== 'allocation'),
-    withdrawals: -sum(e => e.amount < 0),
+    withdrawals: 0 - sum(e => e.amount < 0),
   }
 }
 

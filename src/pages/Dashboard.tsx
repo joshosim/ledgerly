@@ -7,7 +7,7 @@ import * as H from '../domain/habits'
 import { Card, Money, PageHead, Empty, Bar } from '../components/ui'
 import { BarChart } from '../components/charts'
 import { MonthPicker } from './Money'
-import { Jar, fillOf } from './Boxes'
+import { Jar, fillOf, containerFor } from './Boxes'
 import { monthLabel, shiftMonth } from '../lib/ui'
 
 export function Dashboard({ go }: { go: (p: string) => void }) {
@@ -29,18 +29,18 @@ export function Dashboard({ go }: { go: (p: string) => void }) {
   return <div>
     <PageHead title="Overview" sub={monthLabel(s.month)} right={<MonthPicker />} />
     <div className="grid lg:grid-cols-[1.35fr_1fr] gap-5 mb-5">
-      <Card className="p-7 relative overflow-hidden">
+      <Card className="p-5 md:p-7 relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 rounded-full blur-3xl opacity-40" style={{ background: 'radial-gradient(#8B5CF6,transparent 70%)' }} />
         <div className="relative flex items-center gap-4"><div className="flex-1">
-          <div className="label">Total available money</div><Money value={r.end} className="text-5xl font-semibold font-display block my-2" />
+          <div className="label">Total available money</div><Money value={r.end} className="text-4xl md:text-5xl font-semibold font-display block my-2" />
           <div className="text-sm text-white/50 mb-5">Started the month with <b className="text-white/80">{formatNaira(r.start)}</b></div>
           <div className="flex justify-between text-xs text-white/50 mb-1.5"><span>Spent {formatNaira(r.totalSpent)} of {formatNaira(r.income)} income</span><span className="num">{Math.round(progress * 100)}%</span></div><Bar value={progress} color={progress > .9 ? '#F87171' : '#8B5CF6'} />
           <div className="flex gap-2 mt-5"><button className="btn btn-primary" onClick={() => go('boxes')}>Open boxes</button><button className="btn btn-ghost" onClick={() => go('income')}>Add income</button></div></div>
-          <div className="w-44 hidden md:block shrink-0">{boxes[0] ? <Jar fill={fillOf(boxStats(s.entries, boxes[0].id))} color={boxes[0].color} h={210} /> : null}</div></div>
+          <div className="w-44 hidden md:block shrink-0">{boxes[0] ? <Jar fill={fillOf(boxStats(s.entries, boxes[0].id))} color={boxes[0].color} h={210} style={containerFor(boxes[0])} /> : null}</div></div>
       </Card>
       <Card className="p-5"><div className="label mb-3">Monthly spending</div><BarChart data={chart} /></Card>
     </div>
-    <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-5">{stat('Income', r.income, 'text-emerald-300')}{stat('Expenses', r.totalSpent, 'text-rose-300')}{stat('Allocated', r.allocated)}{stat('In boxes', r.inBoxes)}{stat('Remaining', r.free)}{stat('Savings', savings)}</div>
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">{stat('Income', r.income, 'text-emerald-300')}{stat('Expenses', r.totalSpent, 'text-rose-300')}{stat('Allocated', r.allocated)}{stat('In boxes', r.inBoxes)}{stat('Remaining', r.free)}{stat('Savings', savings)}</div>
     <div className="grid lg:grid-cols-[1.35fr_1fr] gap-5">
       <Card className="p-5"><div className="label mb-3">Recent transactions</div>
         {recent.length === 0 ? <div className="text-sm text-white/40 py-6 text-center">Nothing recorded for {monthLabel(s.month)} yet.</div> : recent.map(t => <div key={t.id} className="flex items-center gap-3 py-2.5 border-b border-white/5 last:border-0">
