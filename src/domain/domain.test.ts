@@ -84,3 +84,7 @@ describe('reports', () => {
     expect(r.inBoxes).toBe(50000); expect(r.free).toBe(90000); expect(totalAvailable('2026-10', es, inc, [])).toBe(100000)
   })
 })
+
+describe('formatting', () => {
+  it('never shows negative zero', () => { expect(L.formatNaira(-0)).toBe('₦0'); expect(L.boxStats([], 'x').withdrawals).toBe(0); expect(Object.is(L.boxStats([], 'x').withdrawals, -0)).toBe(false) })
+})
