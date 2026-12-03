@@ -10,6 +10,7 @@ import { Reports } from './pages/Reports'
 import { Settings } from './pages/Settings'
 import { LockScreen } from './pages/Lock'
 import { Modal } from './components/ui'
+import { startReminders, applyCloseToTray, mode } from './lib/notify'
 
 const TABS = ['overview', 'boxes', 'expenses', 'habits'] as const
 const NAV = [['overview', 'Overview', LayoutDashboard], ['boxes', 'Money boxes', BoxesIcon], ['income', 'Income', Wallet], ['expenses', 'Expenses', Receipt], ['habits', 'Habits', Flame], ['reports', 'Reports', BarChart3], ['settings', 'Settings', Cog]] as const
@@ -17,6 +18,7 @@ const NAV = [['overview', 'Overview', LayoutDashboard], ['boxes', 'Money boxes',
 export function App() {
   const s = useStore(); const [page, setPage] = useState('overview'); const [more, setMore] = useState(false)
   useEffect(() => { s.init() }, [])
+  useEffect(() => { if (s.ready && !s.error) { startReminders(useStore); if (mode() === 'desktop') applyCloseToTray(useStore.getState().settings.close_to_tray !== '0') } }, [s.ready, s.error])
   // Roll over at midnight so yesterday's habit cells lock automatically.
   useEffect(() => { const t = setInterval(s.refreshToday, 30_000); const v = () => s.refreshToday(); document.addEventListener('visibilitychange', v); return () => { clearInterval(t); document.removeEventListener('visibilitychange', v) } }, [])
   if (!s.ready) return <div className="h-full grid place-items-center text-white/40 relative z-10">Opening your vault…</div>
