@@ -1,0 +1,7 @@
+{
+  "identifier": "desktop",
+  "description": "Desktop-only: start at login",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["main"],
+  "permissions": ["autostart:allow-enable", "autostart:allow-disable", "autostart:allow-is-enabled"]
+}

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import * as DB from '../db/db'
 import * as L from '../domain/ledger'
 import * as H from '../domain/habits'
+import { checkLow } from '../lib/notify'
 
 const now = () => new Date()
 export const todayStr = () => H.ymd(now())
@@ -23,6 +24,7 @@ interface State {
   addExpense(p: Omit<L.Expense, 'id' | 'createdAt'>): Promise<void>
   addHabit(p: { name: string; color: string; icon: string; weekdays: number[]; reminder?: string }): Promise<void>
   archiveHabit(id: string): Promise<void>
+  setHabitReminder(id: string, time?: string): Promise<void>
   toggleHabit(id: string): Promise<void>
   setSetting(k: string, v: string): Promise<void>
 }
@@ -30,6 +32,10 @@ interface State {
 export const useStore = create<State>((set, get) => {
   const apply = () => set(DB.loadAll())
   const write = async (fn: () => void) => { await DB.tx(fn); apply() }
+  const lowCheck = (boxId: string, before: number) => {
+    const s = get(); const box = s.boxes.find(b => b.id === boxId); if (!box) return
+    const st = L.boxStats(s.entries, boxId); checkLow(s, box.name, before, st.balance, st.allocated + st.deposits).catch(() => {})
+  }
   return {
     ready: false, boxes: [], entries: [], incomes: [], expenses: [], habits: [], logs: [], settings: {},
     month: todayStr().slice(0, 7), today: todayStr(), unlocked: false,
@@ -54,7 +60,7 @@ export const useStore = create<State>((set, get) => {
       await write(() => DB.q.updateBox({ ...b, ...p, name: p.name.trim() }))
     },
     async deposit(boxId, amount, date, reason) { const es = L.deposit(get().entries, boxId, amount, date, reason || 'Deposit'); await write(() => es.forEach(DB.q.insertEntry)) },
-    async withdraw(boxId, amount, date, reason) { const es = L.withdraw(get().entries, boxId, amount, date, reason); await write(() => es.forEach(DB.q.insertEntry)) },
+    async withdraw(boxId, amount, date, reason) { const before = L.boxBalance(get().entries, boxId); const es = L.withdraw(get().entries, boxId, amount, date, reason); await write(() => es.forEach(DB.q.insertEntry)); lowCheck(boxId, before) },
     async transfer(from, to, amount, date) { const es = L.transfer(get().entries, from, to, amount, date); await write(() => es.forEach(DB.q.insertEntry)) },
     async adjust(boxId, signed, date, reason) { const es = L.adjust(get().entries, boxId, signed, date, reason); await write(() => es.forEach(DB.q.insertEntry)) },
 
@@ -72,8 +78,10 @@ export const useStore = create<State>((set, get) => {
       if (!Number.isInteger(p.amount) || p.amount <= 0) throw new L.LedgerError('Amount must be greater than zero.')
       if (!p.category) throw new L.LedgerError('Pick a category.')
       const exp: L.Expense = { ...p, id: L.uid(), createdAt: Date.now() }
+      const before = p.boxId ? L.boxBalance(get().entries, p.boxId) : 0
       const es = p.boxId ? L.withdraw(get().entries, p.boxId, p.amount, p.date, p.description || p.category) : []
       await write(() => { DB.q.insertExpense(exp); es.forEach(DB.q.insertEntry) })
+      if (p.boxId) lowCheck(p.boxId, before)
     },
 
     async addHabit({ name, color, icon, weekdays, reminder }) {
@@ -83,6 +91,10 @@ export const useStore = create<State>((set, get) => {
       await write(() => DB.q.upsertHabit(h))
     },
     async archiveHabit(id) { const h = get().habits.find(x => x.id === id)!; await write(() => DB.q.upsertHabit({ ...h, archived: true })) },
+    async setHabitReminder(id, time) {
+      if (time && !/^\d\d:\d\d$/.test(time)) throw new H.HabitError('Choose a valid time.')
+      const h = get().habits.find(x => x.id === id)!; await write(() => DB.q.upsertHabit({ ...h, reminder: time || undefined }))
+    },
     async toggleHabit(id) {
       const today = todayStr(); set({ today })
       const next = H.toggleToday(get().logs, id, today, today)

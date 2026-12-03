@@ -31,6 +31,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     </motion.div>)}</AnimatePresence>
 }
 
+export const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) =>
+  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="w-11 h-6 rounded-full relative transition shrink-0" style={{ background: on ? 'linear-gradient(135deg,#8B5CF6,#4F7CFF)' : 'rgba(255,255,255,.14)' }}>
+    <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ left: on ? 22 : 2 }} /></button>
+
 export const Field = ({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) =>
   <label className="block mb-4"><span className="label block mb-1.5">{label}</span>{children}{hint && <span className="text-xs text-white/40 mt-1 block">{hint}</span>}</label>
 

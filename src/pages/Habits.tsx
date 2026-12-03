@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Check, Flame, Lock, Target, Archive, Sparkles } from 'lucide-react'
+import { Plus, Check, Flame, Lock, Target, Archive, Sparkles, Bell } from 'lucide-react'
 import { useStore } from '../store/store'
 import * as H from '../domain/habits'
 import { Card, Modal, Field, Err, PageHead, Empty, Confirm } from '../components/ui'
@@ -26,7 +26,7 @@ export function HabitGrid({ habit, done, today, weeks = 30, onToggleToday }: { h
 }
 
 export function Habits() {
-  const s = useStore(); const [adding, setAdding] = useState(false); const [arch, setArch] = useState<string | null>(null)
+  const s = useStore(); const [adding, setAdding] = useState(false); const [arch, setArch] = useState<string | null>(null); const [rem, setRem] = useState<{ id: string; v: string } | null>(null); const [remErr, setRemErr] = useState<string>()
   const habits = s.habits.filter(h => !h.archived); const today = s.today
   const week = Array.from({ length: 7 }, (_, i) => H.addDays(today, i - H.parseYmd(today).getDay()))
   const setOf = (id: string) => new Set(s.logs.filter(l => l.habitId === id).map(l => l.date))
@@ -52,8 +52,14 @@ export function Habits() {
             <div className="flex-1 min-w-0"><div className="font-semibold">{h.name}</div><div className="text-xs text-white/40">{sched ? (isDone ? 'Completed today' : 'Not done yet') : 'Rest day'} · {h.weekdays.length === 7 ? 'Every day' : h.weekdays.map(d => DAYS[d]).join(' ')}{h.reminder ? ` · ⏰ ${h.reminder}` : ''}</div></div>
             <div className="flex gap-5 text-center w-full sm:w-auto justify-around sm:justify-start order-last sm:order-none"><div><div className="flex items-center gap-1 justify-center font-semibold num"><Flame size={15} className="text-orange-400" />{st.current}</div><div className="label !text-[9px]">streak</div></div>
               <div><div className="font-semibold num">{st.best}</div><div className="label !text-[9px]">best</div></div><div><div className="font-semibold num">{Math.round(rate30 * 100)}%</div><div className="label !text-[9px]">30 days</div></div></div>
+            <button aria-label={`Reminder for ${h.name}`} className="p-2 rounded-lg hover:bg-white/10" style={{ color: h.reminder ? h.color : 'rgba(255,255,255,.4)' }} onClick={() => { setRem(rem?.id === h.id ? null : { id: h.id, v: h.reminder ?? '07:00' }); setRemErr(undefined) }}><Bell size={16} /></button>
             <button aria-label="Archive habit" className="p-2 rounded-lg hover:bg-white/10 text-white/40" onClick={() => setArch(h.id)}><Archive size={16} /></button>
           </div>
+          {rem?.id === h.id && <div className="flex flex-wrap items-center gap-2 mb-4 p-3 rounded-xl" style={{ background: 'rgba(255,255,255,.04)' }}><span className="text-sm text-white/70">Remind me at</span><input type="time" aria-label="Reminder time" className="input !w-36 !py-2" value={rem.v} onChange={e => setRem({ id: h.id, v: e.target.value })} />
+            <button className="btn btn-primary !py-2" onClick={async () => { try { await s.setHabitReminder(h.id, rem.v); setRem(null) } catch (e) { setRemErr((e as Error).message) } }}>Save</button>
+            {h.reminder && <button className="btn btn-ghost !py-2" onClick={async () => { await s.setHabitReminder(h.id, undefined); setRem(null) }}>Remove</button>}
+            {remErr && <span role="alert" className="text-sm text-red-300">{remErr}</span>}
+            {s.settings.notif_on !== '1' && <span className="text-xs text-amber-300 w-full">Notifications are off — turn them on in Settings to receive this.</span>}</div>}
           <div className="flex gap-1 mb-4">{week.map((d, i) => { const state = H.dayState(h, done, d, today); return <div key={d} className="flex-1 text-center"><div className="label !text-[9px] mb-1">{DAYS[i]}</div>
             <div className="h-8 rounded-lg grid place-items-center text-xs" style={{ background: state === 'done' ? h.color : state === 'missed' ? 'rgba(248,113,113,.14)' : 'rgba(255,255,255,.04)', border: state === 'today' ? `1.5px solid ${h.color}` : '1px solid transparent', opacity: state === 'off' ? .3 : 1 }}>{state === 'done' ? <Check size={14} /> : state === 'missed' ? <Lock size={11} className="opacity-60" /> : ''}</div></div> })}</div>
           <HabitGrid habit={h} done={done} today={today} onToggleToday={() => s.toggleHabit(h.id)} />

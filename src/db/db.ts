@@ -1,6 +1,7 @@
 import initSqlJs, { type Database } from 'sql.js'
 import type { Box, BoxEntry, Expense, Income } from '../domain/ledger'
 import type { Habit, HabitLog } from '../domain/habits'
+import * as FS from './fileStore'
 
 const IDB_NAME = 'ledgerly', IDB_STORE = 'sqlite', IDB_KEY = 'main'
 
@@ -37,18 +38,47 @@ async function idbPut(bytes: Uint8Array): Promise<void> {
 
 let db: Database
 let saveChain: Promise<void> = Promise.resolve()
-/** Serialised, awaited persistence: every write is flushed to disk-backed storage before the UI continues. */
+let useFile = false
+let fileWasMissing = false
+let fileError: string | undefined
+/** Serialised, awaited persistence: every write is flushed to storage before the UI continues.
+ *  Desktop/phone app: a real SQLite file in the app data folder. Browser (or if the file ever fails): IndexedDB. */
 export function persist(): Promise<void> {
-  saveChain = saveChain.then(() => idbPut(db.export()))
+  saveChain = saveChain.catch(() => {}).then(async () => {
+    const bytes = db.export()
+    if (useFile) {
+      try { await FS.write(bytes); fileError = undefined; return } catch (e) { fileError = String(e); console.warn('file save failed, using browser storage', e) }
+    }
+    await idbPut(bytes)
+  })
   return saveChain
+}
+async function loadBytes(): Promise<Uint8Array | null> {
+  if (FS.available()) {
+    try { const f = await FS.read(); useFile = true; fileWasMissing = !f; return f ?? (await idbGet()) /* first run after upgrade: migrate old browser-storage data */ }
+    catch (e) { fileError = String(e); useFile = false; console.warn('file storage unavailable', e) }
+  }
+  return idbGet()
+}
+export async function storageStatus(): Promise<{ mode: 'file' | 'browser'; path?: string; error?: string }> {
+  if (!useFile) return { mode: 'browser', error: fileError }
+  try { return { mode: 'file', path: await FS.path(), error: fileError } } catch { return { mode: 'file', error: fileError } }
 }
 
 export async function openDb(): Promise<void> {
   const SQL = await initSqlJs({ locateFile: () => `${import.meta.env.BASE_URL}sql-wasm.wasm` })
-  const saved = await idbGet()
-  db = saved ? new SQL.Database(saved) : new SQL.Database()
-  db.run(SCHEMA)
-  if (!saved) await persist()
+  const saved = await loadBytes()
+  try {
+    db = saved ? new SQL.Database(saved) : new SQL.Database()
+    db.run(SCHEMA); db.exec('SELECT count(*) FROM box_entries')
+  } catch (e) {
+    // The main file is damaged: fall back to the previous version kept by the last save.
+    const bak = useFile ? await FS.readBackup().catch(() => null) : null
+    if (!bak) throw e
+    console.warn('database file unreadable, restored from .bak', e)
+    db = new SQL.Database(bak); db.run(SCHEMA); fileWasMissing = true
+  }
+  if (!saved || fileWasMissing) await persist()   // creates the file on first run / migrates old data into it
   try { await navigator.storage?.persist?.() } catch { /* best effort */ }
 }
 
@@ -104,7 +134,7 @@ export async function clearData(scope: ClearScope): Promise<void> {
     const SQL = await initSqlJs({ locateFile: () => `${import.meta.env.BASE_URL}sql-wasm.wasm` })
     db.close(); db = new SQL.Database(); db.run(SCHEMA)
     await idbClearAll()        // also removes old safety copies so nothing lingers
-    await persist(); return
+    await persist(); if (useFile) await FS.dropBackup().catch(() => {}); return
   }
   await tx(() => {
     if (scope === 'habits') { db.run('DELETE FROM habit_logs'); db.run('DELETE FROM habits'); return }
@@ -113,6 +143,7 @@ export async function clearData(scope: ClearScope): Promise<void> {
     db.run("DELETE FROM settings WHERE key = 'opening_balance'")
     db.run(SCHEMA)            // recreates the triggers
   })
+  if (useFile) await FS.dropBackup().catch(() => {})   // the .bak would still hold the deleted data
 }
 
 export const exportSqlite = () => db.export()
